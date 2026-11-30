@@ -41,6 +41,7 @@ td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;font-va
 td.code{font-weight:700;color:var(--muted);width:56px}
 td.name{font-weight:600}
 td.ccc{color:var(--ok);font-weight:700}td.nc{color:var(--bad);font-weight:700}
+tfoot td{background:#EAF3FB;font-weight:800;border-top:2px solid #3B9AE1;border-bottom:0;padding:12px}tfoot td.name{color:#1F4E79}
 .cov{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 .cov i{position:relative;display:block;width:100px;height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
 .cov i span{display:block;height:100%}
@@ -70,7 +71,7 @@ tr.detail td{padding:0;background:var(--soft);text-align:left}
  <div class="period" id="period"></div>
 </div>
 <section class="totals" id="totals"></section>
-<div class="tablebox"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+<div class="tablebox"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody><tfoot id="pieT"></tfoot></table></div>
 <p class="foot">Obj.: clientes necesarios para llegar al objetivo de cobertura sobre la base. La línea oscura en cada barra marca el objetivo; verde = cumplido, naranja = 75% o más del objetivo, rojo = por debajo. CCC: clientes con compra neta positiva (ventas menos devoluciones) de los códigos del grupo. NC = Base − CCC. El listado de cada vendedor muestra los clientes que compraron otros productos Softys en el período pero no estos códigos; los clientes de la base que no compraron nada de Softys no figuran en el archivo de ventas.</p>
 </div>
 <script>
@@ -139,6 +140,10 @@ function render(){
   <input type="search" placeholder="Buscar cliente, dirección o localidad" data-f="${r.c}" aria-label="Buscar cliente">
   <div class="scroll"><table><thead><tr><th>Cliente</th><th>Razón social</th><th>Dirección</th><th>Localidad</th><th>Última compra Softys</th></tr></thead><tbody id="nl${r.c}">${noRows(r.no)}</tbody></table></div></div></td></tr>`}
   return h}).join('');
+ // fila Total equipo al pie (pedido de Bruno, 30/11/2026)
+ const tn=rows.reduce((a,r)=>a+r.nc,0), tf=rows.reduce((a,r)=>a+r.falta,0), ts=rows.reduce((a,r)=>a+r.no.length,0);
+ document.getElementById('pieT').innerHTML=`<tr><td class="code l"></td><td class="name l">Total equipo</td><td>${fmt(tb)}</td><td class="ccc">${fmt(tc)}</td><td class="nc">${fmt(tn)}</td>
+  <td>${fmt(to)}</td><td class="${tf?'bad':'ok'}">${tf?fmt(tf):'✓'}</td><td><div class="cov"><i><span style="width:${Math.min(cv*100,100)}%;background:${COL[s]}"></span><b style="left:${g.o*100}%"></b></i><em class="${s}">${(cv*100).toFixed(1)}%</em></div></td><td>${fmt(ts)} sin compra</td></tr>`;
  window._rows=rows;
 }
 const noRows=list=>list.length?list.map(c=>`<tr><td>${c.id}</td><td>${esc(c.n)}</td><td>${esc(c.a)}</td><td>${esc(c.l)}</td><td>${lastBuy(c)}</td></tr>`).join(''):'<tr><td colspan="5">Todos los clientes activos de este vendedor compraron estos códigos.</td></tr>';
